@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>김 강 발권</title>
+<style>
+body { font-family: Arial, sans-serif; text-align:center; margin:0; padding:0; }
+header { padding:20px; font-size:24px; font-weight:bold; }
+button { font-size:18px; padding:10px 20px; margin:10px; cursor:pointer; }
+.fullscreen { position:fixed; top:0; left:0; width:100%; height:100%; background:#fff; z-index:9999; display:none; overflow:auto; padding:20px; box-sizing:border-box; }
+.closeBtn { position:absolute; top:10px; right:10px; font-size:18px; padding:5px 10px; }
+#ticketMessage { margin-top:20px; font-size:20px; color:#333; }
+input[type="text"] { font-size:16px; padding:5px; width:200px; }
+#nameInput { display:none; margin-top:10px; }
+#errorMessage { color:red; margin-top:10px; }
+footer { position:fixed; bottom:10px; width:100%; text-align:center; font-size:14px; color:#666; }
+</style>
+</head>
+<body>
+<header>김 강 발권</header>
+
+<!-- 홈 화면 -->
+<div id="homeScreen">
+    <button id="onSiteBtn">현장 발권</button>
+    <button id="tnCardBtn">티엔 카드 예매</button>
+</div>
+
+<!-- 현장 발권 전체 화면 -->
+<div id="onSiteScreen" class="fullscreen">
+    <button class="closeBtn" onclick="closeScreen('onSiteScreen')">닫기</button>
+    <h2>현장 발권</h2>
+    <p>김 강 파티, 김 강 놀이 등에서 사용할 수 있으며, 파티 티엔에서도 사용 가능합니다.</p>
+    <button id="onSiteTicketBtn">끊기</button>
+    <div id="ticketMessage"></div>
+    <button id="onSiteConfirmBtn" style="display:none;">확인</button>
+</div>
+
+<!-- 티엔 카드 예매 전체 화면 -->
+<div id="tnCardScreen" class="fullscreen">
+    <button class="closeBtn" onclick="closeScreen('tnCardScreen')">닫기</button>
+    <h2>티켓 카드 뽑기</h2>
+    <p>나중에 태윤이 방으로 들러 티켓을 확인하십시오.</p>
+    <div>
+        <label>휴대폰 번호: </label>
+        <input type="text" id="phoneInput">
+    </div>
+    <div>
+        <input type="checkbox" id="nameCheckbox"> 이름 표시
+    </div>
+    <div id="nameInput">
+        <label>이름 입력: </label>
+        <input type="text" id="nameField">
+    </div>
+    <button id="cardCompleteBtn">완료</button>
+    <div id="cardMessage"></div>
+    <button id="cardConfirmBtn" style="display:none;">확인</button>
+    <div id="errorMessage"></div>
+</div>
+
+<footer>티엔 인코퍼레이티드 모빌리티 2.0</footer>
+
+<script>
+// 오디오
+const audio = new Audio('13.mp3');
+audio.preload = 'auto';
+
+// 화면 전환
+function closeScreen(screenId) {
+    document.getElementById(screenId).style.display = 'none';
+    document.getElementById('homeScreen').style.display = 'block';
+}
+
+// 현장 발권
+const onSiteBtn = document.getElementById('onSiteBtn');
+const onSiteScreen = document.getElementById('onSiteScreen');
+const onSiteTicketBtn = document.getElementById('onSiteTicketBtn');
+const ticketMessage = document.getElementById('ticketMessage');
+const onSiteConfirmBtn = document.getElementById('onSiteConfirmBtn');
+
+onSiteBtn.addEventListener('click', ()=> {
+    onSiteScreen.style.display = 'block';
+    document.getElementById('homeScreen').style.display = 'none';
+});
+
+onSiteTicketBtn.addEventListener('click', ()=>{
+    const ticketNum = Math.floor(1000 + Math.random()*9000);
+    audio.play();
+    ticketMessage.innerHTML = `티켓이 끊겼습니다.<br>내 자리 숫자 ${ticketNum}<br>지원에게 보여 주세요.`;
+    onSiteConfirmBtn.style.display = 'inline-block';
+    sendEmail(`현장 발권 티켓 번호: ${ticketNum}`);
+});
+
+onSiteConfirmBtn.addEventListener('click', ()=>{
+    ticketMessage.innerHTML = '';
+    onSiteConfirmBtn.style.display = 'none';
+    closeScreen('onSiteScreen');
+});
+
+// 티엔 카드 예매
+const tnCardBtn = document.getElementById('tnCardBtn');
+const tnCardScreen = document.getElementById('tnCardScreen');
+const nameCheckbox = document.getElementById('nameCheckbox');
+const nameInput = document.getElementById('nameInput');
+const cardCompleteBtn = document.getElementById('cardCompleteBtn');
+const cardMessage = document.getElementById('cardMessage');
+const cardConfirmBtn = document.getElementById('cardConfirmBtn');
+const errorMessage = document.getElementById('errorMessage');
+
+tnCardBtn.addEventListener('click', ()=>{
+    tnCardScreen.style.display = 'block'; document.getElementById('homeScreen').style.display = 'none';
+});
+
+nameCheckbox.addEventListener('change', ()=>{
+    nameInput.style.display = nameCheckbox.checked ? 'block' : 'none';
+});
+
+cardCompleteBtn.addEventListener('click', ()=>{
+    const phone = document.getElementById('phoneInput').value.trim();
+    const name = document.getElementById('nameField').value.trim();
+    errorMessage.innerHTML = '';
+    if(!phone){
+        errorMessage.innerHTML = '휴대폰 번호를 입력해주세요.';
+        return;
+    }
+    if(nameCheckbox.checked && !name){
+        errorMessage.innerHTML = '이름을 입력해주세요.';
+        return;
+    }
+    audio.play();
+    cardMessage.innerHTML = '예매되었습니다.<br>태윤님 방에서 가져가실 수 있습니다.<br>완료되면 전화 드리겠습니다.';
+    cardConfirmBtn.style.display = 'inline-block';
+    sendEmail(`티엔 카드 예매<br>전화번호: ${phone}<br>이름: ${nameCheckbox.checked ? name : '미입력'}`);
+});
+
+cardConfirmBtn.addEventListener('click', ()=>{
+    cardMessage.innerHTML = '';
+    cardConfirmBtn.style.display = 'none'; document.getElementById('phoneInput').value = '';
+    document.getElementById('nameField').value = '';
+    nameCheckbox.checked = false;
+    nameInput.style.display = 'none';
+    errorMessage.innerHTML = '';
+    closeScreen('tnCardScreen');
+});
+
+// 이메일 전송
+const WEB3FORMS_KEY = '66dd723f-c6a9-4b3e-8a08-a4922f9685a0';
+function sendEmail(message){
+    const userEmail = prompt('이메일 주소를 입력해주세요:');
+    if(!userEmail) return;
+    fetch('https://api.web3forms.com/submit',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: '티켓 발급 알림',
+            from_name: '김 강 발권',
+            from_email: 'no-reply@example.com',
+            to_email: userEmail,
+            message: message
+        })
+    }).then(res=>res.json()).then(data=>console.log(data));
+}
+</script>
+</body>
+</html>
